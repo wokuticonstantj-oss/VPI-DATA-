@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HVC — Harembe Viewer's Corporation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --ink:#16332B;
+    --ink-soft:#2A4A3D;
+    --paper:#F6F4EA;
+    --paper-card:#FFFFFF;
+    --gold:#B8892E;
+    --gold-soft:#EFE0BE;
+    --rust:#8B5E34;
+    --danger:#B3452C;
+    --success:#3F7D5C;
+    --line:#E1DCC9;
+    --text:#1C2B22;
+    --text-muted:#5B6B60;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--text);font-family:'Inter',sans-serif;}
+  .display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;}
+  #root{min-height:100vh;}
+  .app-shell{display:flex;min-height:100vh;}
+  .sidebar{width:220px;background:var(--ink);color:#F0EBD8;flex-shrink:0;display:flex;flex-direction:column;padding:24px 0;}
+  .brand{padding:0 20px 20px;border-bottom:1px solid rgba(240,235,216,0.15);margin-bottom:12px;}
+  .brand-title{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:0.01em;line-height:1.2;}
+  .brand-sub{font-size:11px;color:#B7C4BA;margin-top:4px;letter-spacing:0.04em;text-transform:uppercase;}
+  .nav-item{padding:12px 20px;font-size:14px;font-weight:500;cursor:pointer;color:#CFE0D3;border-left:3px solid transparent;transition:background .15s;}
+  .nav-item:hover{background:rgba(255,255,255,0.06);}
+  .nav-item.active{background:rgba(255,255,255,0.09);border-left-color:var(--gold);color:#fff;}
+  .main{flex:1;padding:28px 32px;max-width:1100px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+  .page-title{font-family:'Fraunces',serif;font-size:28px;font-weight:600;margin:0;}
+  .who{font-size:13px;color:var(--text-muted);}
+  .who select{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff;}
+  .card{background:var(--paper-card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;}
+  .stat-label{font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:6px;}
+  .stat-value{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--ink);}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);border-bottom:1px solid var(--line);padding:8px 10px;}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  .amount{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+  .amount.pos{color:var(--success);}
+  .amount.neg{color:var(--danger);}
+  .stamp{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.06em;padding:3px 8px;border-radius:3px;border:1.5px solid currentColor;transform:rotate(-3deg);text-transform:uppercase;}
+  .stamp.Verified{color:var(--success);}
+  .stamp.Pending{color:var(--gold);}
+  .stamp.Disputed{color:var(--danger);}
+  .stamp.New{color:var(--rust);}
+  .stamp.Planned{color:var(--gold);}
+  .stamp.Done{color:var(--success);}
+  .stamp.Rejected{color:var(--danger);}
+  .btn{font-family:'Inter',sans-serif;font-weight:600;font-size:13px;padding:9px 16px;border-radius:7px;border:none;cursor:pointer;background:var(--ink);color:#fff;}
+  .btn:hover{background:var(--ink-soft);}
+  .btn.gold{background:var(--gold);}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+  input,select,textarea{font-family:'Inter',sans-serif;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--text);}
+  label{font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;display:block;}
+  .field{margin-bottom:12px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .section-title{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin:0 0 12px;}
+  .owner-lock{background:var(--gold-soft);border:1px solid var(--gold);border-radius:8px;padding:14px;margin-bottom:16px;font-size:13px;}
+  .offline-banner{background:#F3E6D8;border:1px solid var(--rust);color:var(--rust);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:13px;display:flex;align-items:center;flex-wrap:wrap;}
+  .badge-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;padding:2px 7px;border-radius:4px;background:var(--gold-soft);color:var(--rust);}
+  .empty{color:var(--text-muted);font-size:13px;padding:16px 0;text-align:center;}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:50;}
+  .toast.error{background:var(--danger);}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useMemo, useRef } = React;
+
+// =========================================================================
+// CONFIGURE THIS: your deployed Apps Script Web App URL (ends in /exec)
+// =========================================================================
+const GAS_URL = "https://google.com";
+
+function fmtUgx(n) {
+  const v = Number(n) || 0;
+  return "UGX " + v.toLocaleString("en-UG");
+}
+
+// ---- Cash at hand & unrealized profit -------------------------------
+// Cash at hand = opening balance + money in - money out, from the Ledger.
+// Which categories count as "in" or "out" is owner-configurable (Settings →
+// CashInCategories / CashOutCategories) because categories like "Investment"
+// can mean either, and non-cash items like AssetLoss (a bird dying) must
+// never reduce cash. Reversal entries subtract instead of add.
+const inflightActions = new Set();
+function normCat(s) { return String(s == null ? "" : s).trim().toLowerCase(); }
+function listCfg(v, fallback) {
+  const raw = (v === undefined || v === null || v === "") ? fallback : v;
+  return String(raw).split(",").map(normCat).filter(Boolean);
+}
+// Each ledger row with a signed amount: a reversal (a row pointing at a real
+// transaction in this ledger) counts negative so it cancels the original.
+function signedLedger(ledger) {
+  const byId = {};
+  (ledger || []).forEach(l => { byId[String(l.transaction_id)] = l; });
+  return (ledger || []).map(l => {
+    const orig = l.reversal_of ? byId[String(l.reversal_of)] : null;
+    const rev = !!orig;
+    // _ts: a reversal belongs to the same month as the entry it cancels.
+    return Object.assign({}, l, { _rev: rev, _amt: Number(l.amount_ugx || 0) * (rev ? -1 : 1), _ts: rev ? orig.timestamp : l.timestamp, _fund: rev ? orig.fund : l.fund });
+  });
+}
+// ---- Funds (Fund Allocation Policy) ---------------------------------
+const FUND_NAMES = ["Investment", "Reserve", "Knowledge", "Operations"];
+function fundSplit(cfg) {
+  const raw = (cfg && cfg.FundSplit) || "Investment:50,Reserve:20,Knowledge:10,Operations:20";
+  const m = {};
+  String(raw).split(",").forEach(p => { const kv = p.split(":"); if (kv[0]) m[kv[0].trim()] = Number(kv[1]) || 0; });
+  const total = FUND_NAMES.reduce((s, n) => s + (m[n] || 0), 0) || 1;
+  const out = {};
+  FUND_NAMES.forEach(n => { out[n] = (m[n] || 0) / total; });
+  return out;
+}
+// All money in (opening balance + contributions + revenue) is divided by the
+// split; each spending row is charged to its tagged fund. "All" = share
+// payout, charged to every fund in proportion. Untagged spending is reported
+// separately so the funds always reconcile to Cash at Hand.
+function computeFunds(data) {
+  const cfg = data.config || {};
+  const split = fundSplit(cfg);
+  const cashIn = listCfg(cfg.CashInCategories, "Revenue,member contribution");
+  const cashOut = listCfg(cfg.CashOutCategories, "Expenditure,Investment");
+  let money = Number(cfg.OpeningCashUgx || 0);
+  const spent = {};
+  FUND_NAMES.forEach(n => { spent[n] = 0; });
+  let untagged = 0;
+  signedLedger(data.ledger).forEach(l => {
+    const c = normCat(l.category);
+    if (cashIn.includes(c)) money += l._amt;
+    else if (cashOut.includes(c)) {
+      if (FUND_NAMES.includes(l._fund)) spent[l._fund] += l._amt;
+      else if (l._fund === "All") FUND_NAMES.forEach(n => { spent[n] += l._amt * split[n]; });
+      else untagged += l._amt;
+    }
+  });
+  const rows = FUND_NAMES.map(n => ({ name: n, pct: split[n] * 100, allocated: money * split[n], spent: spent[n], balance: money * split[n] - spent[n] }));
+  return { rows, untagged, money };
+}
+function computeCash(data) {
+  const cfg = data.config || {};
+  const cashIn = listCfg(cfg.CashInCategories, "Revenue,member contribution");
+  const cashOut = listCfg(cfg.CashOutCategories, "Expenditure,Investment");
+  const opening = Number(cfg.OpeningCashUgx || 0);
+  let inflow = 0, outflow = 0;
+  signedLedger(data.ledger).forEach(l => {
+    const amt = l._amt;
+    const c = normCat(l.category);
+    if (cashIn.includes(c)) inflow += amt;
+    else if (cashOut.includes(c)) outflow += amt;
+  });
+  const openingSet = !(cfg.OpeningCashUgx === undefined || cfg.OpeningCashUgx === null || cfg.OpeningCashUgx === "");
+  return { opening, inflow, outflow, cash: opening + inflow - outflow, openingSet };
+}
+// Value of the birds still alive in a batch, vs what those birds cost.
+// estimated_asset_value_ugx holds the batch's value at full strength; both it
+// and the purchase cost are scaled by the share of birds still alive, so
+// deaths never create a phantom gain, and an unedited batch shows 0 profit.
+function batchValuation(b) {
+  const initial = Number(b.initial_quantity || 0);
+  const active = Math.max(0, Math.min(initial, Number(b.current_active_quantity || 0)));
+  if (!initial || active === 0 || b.status !== "Active") return { active: 0, value: 0, basis: 0, unrealized: 0, outdated: false };
+  const share = active / initial;
+  const basis = Number(b.purchase_cost_ugx || 0) * share;
+  const cocks = Number(b.cocks_alive || 0), hens = Number(b.hens_alive || 0);
+  const counted = cocks + hens;
+  let value, outdated = false;
+  if (counted > 0) {
+    // Owner valued cocks and hens separately. If birds died or were sold since,
+    // keep the batch's average value per bird until it is re-valued.
+    const avg = (cocks * Number(b.cock_value_ugx || 0) + hens * Number(b.hen_value_ugx || 0)) / counted;
+    value = active * avg;
+    outdated = counted !== active;
+  } else {
+    value = Number(b.estimated_asset_value_ugx || 0) * share;
+  }
+  return { active, value, basis, unrealized: value - basis, outdated };
+}
+
+function fmtSyncTime(ts) {
+  if (!ts) return "an earlier session";
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return sameDay ? time + " today" : d.toLocaleDateString() + " " + time;
+}
+
+async function callApi(payload) {
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids CORS preflight against Apps Script
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  return data;
+}
+
+// If the backend address is ever edited wrongly (it once was), say so loudly.
+const GAS_URL_OK = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(GAS_URL);
+
+// Works out WHY a request failed, so "offline" is never a mystery.
+async function diagnoseConnection() {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "This device has no internet connection.";
+  const probe = (url) => fetch(url, { mode: "no-cors", cache: "no-store" }).then(() => true).catch(() => false);
+  if (!(await probe("https://www.gstatic.com/generate_204"))) return "This device cannot reach the internet. Check data, Wi-Fi, VPN or Private DNS.";
+  if (!(await probe(GAS_URL))) return "Your internet works, but the HVC server cannot be reached. It will keep retrying.";
+  return "Your internet works and the HVC server answers, but not with usable data. It may be busy or being updated. It will keep retrying.";
+}
+
+async function fetchAll(session, ownerPassword) {
+  return callApi({ action: "getAll", sessionToken: session ? session.token : "", ownerPassword: ownerPassword || "" });
+}
+
+function useToast() {
+  const [toast, setToast] = useState(null);
+  const show = useCallback((message, isError) => {
+    setToast({ message, isError });
+    setTimeout(() => setToast(null), 3500);
+  }, []);
+  return [toast, show];
+}
+
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem("hvc_session") || "null"); } catch (e) { return null; }
+}
+
+function App() {
+  const [data, setData] = useState(null);
+  const [view, setView] = useState("overview");
+  const [session, setSession] = useState(loadSession);
+  const [ownerPassword, setOwnerPassword] = useState(() => sessionStorage.getItem("hvc_owner_pw") || "");
+  const [toast, showToast] = useToast();
+  const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState(false);
+  const [offlineWhy, setOfflineWhy] = useState("");
+  const failRef = useRef(0);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+
+  const cacheKey = "hvc_cache_" + (session ? session.memberId : "owner");
+
+  const isNetworkFailure = (e) => {
+    // A real connectivity failure throws before any server response exists —
+    // fetch() itself rejects with TypeError (Chrome/Firefox) or "Load failed"
+    // (Safari). A server-returned error (bad PIN, expired session, etc.)
+    // means the request DID reach the internet, so it's not a "go offline" case.
+    return e instanceof TypeError || /failed to fetch|network|load failed/i.test(String(e.message || e));
+  };
+
+  const refresh = useCallback(() => {
+    if (!session && !ownerPassword) { setLoading(false); return; }
+    fetchAll(session, ownerPassword)
+      .then(d => {
+        setData(d);
+        setLoading(false);
+        setOffline(false);
+        setOfflineWhy("");
+        failRef.current = 0;
+        const syncedAt = Date.now();
+        setLastSyncedAt(syncedAt);
+        try { localStorage.setItem(cacheKey, JSON.stringify({ data: d, syncedAt })); } catch (e) { /* storage full — non-fatal, just skip caching */ }
+      })
+      .catch(e => {
+        setLoading(false);
+        if (isNetworkFailure(e)) {
+          failRef.current += 1;
+          diagnoseConnection().then(setOfflineWhy);
+          let cached = null;
+          try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch (err) { /* ignore corrupt cache */ }
+          if (cached) {
+            setData(cached.data);
+            setOffline(true);
+            setLastSyncedAt(cached.syncedAt);
+            return; // showing cached data — no error toast needed, the banner covers it
+          }
+          showToast("You're offline and there's no saved data yet on this device.", true);
+          return;
+        }
+        // A real server-side error (not connectivity) — e.g. expired session
+        if (/log in|session/i.test(String(e.message))) { setSession(null); localStorage.removeItem("hvc_session"); }
+        showToast(String(e.message || e), true);
+      });
+  }, [session, ownerPassword, showToast, cacheKey]);
+
+  useEffect(() => {
+    let timer;
+    const schedule = () => {
+      const base = failRef.current === 0 ? 120000 : Math.min(300000, 15000 * Math.pow(2, failRef.current - 1));
+      timer = setTimeout(() => { if (!document.hidden) refresh(); schedule(); }, base * (0.8 + Math.random() * 0.4));
+    };
+    const wake = () => { if (!document.hidden) refresh(); };
+    refresh(); schedule();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", wake); window.removeEventListener("online", wake); };
+  }, [refresh]);
+  useEffect(() => { sessionStorage.setItem("hvc_owner_pw", ownerPassword); }, [ownerPassword]);
+  useEffect(() => { localStorage.setItem("hvc_session", session ? JSON.stringify(session) : ""); }, [session]);
+
+  const isOwner = !!ownerPassword; // verified server-side on every owner action, this just tracks "entered"
+
+  // optimisticUpdater(prevData) => newData — when provided, patches local
+  // state immediately from the change just made, instead of waiting on a
+  // full re-fetch of every sheet. refresh() still runs in the background to
+  // reconcile with the server, but the UI no longer visibly waits for it —
+  // that's what was making every "Fix" feel slow (write + full re-download,
+  // each a couple of seconds on Apps Script, happening back to back).
+  const doAction = async (payload, optimisticUpdater) => {
+    const key = JSON.stringify(payload);
+    if (inflightActions.has(key)) return; // double-tap of the same request while it is still saving
+    inflightActions.add(key);
+    try {
+      const res = await callApi(Object.assign({ sessionToken: session ? session.token : "" }, payload));
+      if (optimisticUpdater) setData(prev => prev ? optimisticUpdater(prev) : prev);
+      refresh();
+      showToast("Saved.");
+      return res;
+    } catch (e) {
+      if (isNetworkFailure(e)) {
+        showToast("You're offline — connect to the internet to save this.", true);
+      } else {
+        showToast(String(e.message || e), true);
+      }
+      throw e;
+    } finally {
+      inflightActions.delete(key);
+    }
+  };
+
+  const logout = () => { setSession(null); setData(null); localStorage.removeItem("hvc_session"); };
+
+  if (!session) {
+    return <Login onLoggedIn={(s) => { setSession(s); }} showToast={showToast} toast={toast} />;
+  }
+
+  if (loading) return <div className="main"><p>Loading HVC dashboard…</p></div>;
+  if (!data) return <div className="main"><p>Could not reach the backend. Check GAS_URL at the top of the script.</p></div>;
+
+  const me = session.memberId;
+
+  const nav = [
+    ["overview", "Overview"],
+    ["members", "Members & Equity"],
+    ["ledger", "Financial Ledger"],
+    ["batches", "Poultry Batches"],
+    ["reports", "Reports"],
+    ["funds", "Funds"],
+    ["withdrawals", "Withdrawals"],
+    ["sharelots", "Share Lots"],
+    ["ideas", "Ideas"],
+    ["settings", "Settings"]
+  ];
+
+  return (
+    <div className="app-shell">
+      <div className="sidebar">
+        <div className="brand">
+          <div className="brand-title">HVC</div>
+          <div className="brand-sub">Harembe Viewer's Corp.</div>
+        </div>
+        {nav.map(([key, label]) => (
+          <div key={key} className={"nav-item" + (view === key ? " active" : "")} onClick={() => setView(key)}>{label}</div>
+        ))}
+      </div>
+      <div className="main">
+        <div className="topbar">
+          <h1 className="page-title">{nav.find(n => n[0] === view)[1]}</h1>
+          <div className="who">
+            Signed in as <b>{session.fullName}</b> ({session.role}){" "}
+            <button className="btn ghost" onClick={logout}>Log out</button>
+          </div>
+        </div>
+
+        {!GAS_URL_OK && <div className="offline-banner" style={{background:"#f6d5d0"}}>The dashboard's backend address is wrong. Please tell the Tech Admin; nothing can be saved until it is fixed.</div>}
+        {offline && (
+          <div className="offline-banner">
+            📡 Offline — showing data as of {fmtSyncTime(lastSyncedAt)}. New entries can't be saved until you're back online.
+            {offlineWhy && <div style={{fontSize:12,marginTop:4}}>{offlineWhy}</div>}
+            <button className="btn ghost" style={{marginLeft:10}} onClick={() => { failRef.current = 0; refresh(); }}>Retry</button>
+          </div>
+        )}
+
+        {view === "overview" && <Overview data={data} />}
+        {view === "members" && <Members data={data} isOwner={isOwner} ownerPassword={ownerPassword} doAction={doAction} />}
+        {view === "ledger" && <Ledger data={data} me={me} isOwner={isOwner} ownerPassword={ownerPassword} doAction={doAction} />}
+        {view === "batches" && <Batches data={data} me={me} isOwner={isOwner} ownerPassword={ownerPassword} doAction={doAction} />}
+        {view === "reports" && <Reports data={data} />}
+        {view === "funds" && <Funds data={data} />}
+        {view === "withdrawals" && <Withdrawals data={data} me={me} doAction={doAction} />}
+        {view === "sharelots" && <ShareLots data={data} isOwner={isOwner} ownerPassword={ownerPassword} doAction={doAction} />}
+        {view === "ideas" && <Ideas data={data} me={me} isOwner={isOwner} ownerPassword={ownerPassword} doAction={doAction} />}
+        {view === "settings" && <Settings data={data} session={session} isOwner={isOwner} ownerPassword={ownerPassword} setOwnerPassword={setOwnerPassword} doAction={doAction} />}
+
+        {toast && <div className={"toast" + (toast.isError ? " error" : "")}>{toast.message}</div>}
+      </div>
+    </div>
+  );
+}
+
+function Login({ onLoggedIn, showToast, toast }) {
+  const [memberId, setMemberId] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [pin, setPin] = useState("");
+  const [members, setMembers] = useState(null);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+
+  // The member picker needs names, but names are only available via a
+  // logged-in session — so we bootstrap it from whatever the person types,
+  // matched by name, rather than exposing an open member list.
+  // Simplify: ask for name text; backend matches on member_id normally,
+  // so we resolve name -> member_id via a lightweight lookup action.
+  const [step, setStep] = useState("name"); // name -> pin
+
+  const findMember = async () => {
+    try {
+      const res = await callApi({ action: "resolveMemberByName", fullName });
+      setMemberId(res.memberId);
+      setStep("pin");
+    } catch (e) {
+      showToast(String(e.message || e), true);
+    }
+  };
+
+  const submitPin = async () => {
+    try {
+      const res = await callApi({ action: "login", memberId, pin });
+      onLoggedIn({ token: res.token, memberId: res.memberId, fullName: res.fullName, role: res.role });
+    } catch (e) {
+      showToast(String(e.message || e), true);
+    }
+  };
+
+  return (
+    <div style={{maxWidth:360,margin:"60px auto",padding:"0 20px"}}>
+      <div className="brand-title" style={{color:"var(--ink)",fontSize:28,marginBottom:4}}>HVC</div>
+      <div style={{color:"var(--text-muted)",fontSize:13,marginBottom:24}}>Harembe Viewer's Corporation — sign in</div>
+      <div className="card">
+        {step === "name" && (
+          <div>
+            <div className="field"><label>Your full name (as registered)</label><input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="e.g. Wokuti Constant" /></div>
+            <button className="btn gold" disabled={!fullName} onClick={findMember}>Continue</button>
+          </div>
+        )}
+        {step === "pin" && (
+          <div>
+            <div className="field"><label>PIN</label><input type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value)} /></div>
+            <button className="btn gold" disabled={!pin} onClick={submitPin}>Sign in</button>{" "}
+            <button className="btn ghost" onClick={() => setStep("name")}>Back</button>
+          </div>
+        )}
+      </div>
+      <p style={{fontSize:12,color:"var(--text-muted)",marginTop:14}}>Forgot your PIN? Ask the Chairman to reset it from Settings.</p>
+      {toast && <div className={"toast" + (toast.isError ? " error" : "")}>{toast.message}</div>}
+    </div>
+  );
+}
+
+function Overview({ data }) {
+  const totalCapital = (data.members || []).filter(m => m.status === "Active").reduce((s, m) => s + Number(m.share_capital_ugx || 0), 0);
+  const ledger = data.ledger || [];
+  const signedAll = signedLedger(ledger);
+  const sumBy = (cat) => signedAll.filter(l => l.category === cat).reduce((s, l) => s + l._amt, 0);
+  const revenue = sumBy("Revenue");
+  const expenditure = sumBy("Expenditure") + sumBy("AssetLoss");
+  const activeBirds = (data.batches || []).filter(b => b.status === "Active").reduce((s, b) => s + Math.max(0, Number(b.current_active_quantity || 0)), 0);
+  const reversedIdsOv = new Set(signedLedger(ledger).filter(l => l._rev).map(l => String(l.reversal_of)));
+  const pendingCount = ledger.filter(l => l.verification_state === "Pending" && !reversedIdsOv.has(String(l.transaction_id))).length;
+  const cash = computeCash(data);
+  const cashInList = listCfg((data.config || {}).CashInCategories, "Revenue,member contribution");
+  const valuations = (data.batches || []).map(batchValuation);
+  const unrealized = Math.round(valuations.reduce((s, v) => s + v.unrealized, 0));
+  const birdsValue = Math.round(valuations.reduce((s, v) => s + v.value, 0));
+
+  return (
+    <div>
+      <div className="grid">
+        <div className="card"><div className="stat-label">Cash at Hand</div><div className="stat-value mono">{fmtUgx(cash.cash)}</div></div>
+        <div className="card"><div className="stat-label">Unrealized Profit</div><div className="stat-value mono" style={{color: unrealized >= 0 ? "var(--success)" : "var(--danger)"}}>{fmtUgx(unrealized)}</div></div>
+        <div className="card"><div className="stat-label">Total Share Capital</div><div className="stat-value mono">{fmtUgx(totalCapital)}</div></div>
+        <div className="card"><div className="stat-label">Revenue Recorded</div><div className="stat-value mono">{fmtUgx(revenue)}</div></div>
+        <div className="card"><div className="stat-label">Expenditure &amp; Losses</div><div className="stat-value mono">{fmtUgx(expenditure)}</div></div>
+        <div className="card"><div className="stat-label">Active Birds</div><div className="stat-value mono">{activeBirds}</div></div>
+      </div>
+      <p style={{fontSize:12,color:"var(--text-muted)",margin:"-6px 0 16px"}}>
+        Cash at hand = opening balance {fmtUgx(cash.opening)} + money in {fmtUgx(cash.inflow)} − money out {fmtUgx(cash.outflow)}, from the Ledger. Unrealized profit = what the birds still alive are worth now ({fmtUgx(birdsValue)}) minus what those birds cost; it only becomes real profit when they are sold.
+        {!cash.openingSet && " Opening balance isn't set yet — the owner can set OpeningCashUgx in Settings."}
+      </p>
+      <div className="card">
+        <div className="section-title">Recent Ledger Activity</div>
+        <table>
+          <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {signedAll.slice(-8).reverse().map(l => (
+              <tr key={l.transaction_id}>
+                <td>{new Date(l.timestamp).toLocaleDateString()}</td>
+                <td>{l.category}</td>
+                <td>{l.description}</td>
+                <td className={"amount " + ((cashInList.includes(normCat(l.category)) !== l._rev) ? "pos" : "neg")}>{fmtUgx(l.amount_ugx)}</td>
+                <td>{reversedIdsOv.has(String(l.transaction_id)) ? <span className="stamp Rejected">REVERSED</span> : <span className={"stamp " + l.verification_state}>{l.verification_state}</span>}</td>
+              </tr>
+            ))}
+            {ledger.length === 0 && <tr><td colSpan="5" className="empty">No transactions yet.</td></tr>}
+          </tbody>
+        </table>
+        {pendingCount > 0 && <p style={{fontSize:12,color:"var(--text-muted)",marginTop:10}}>{pendingCount} transaction(s) awaiting owner verification.</p>}
+      </div>
+    </div>
+  );
+}
+
+function OwnerGate({ ownerPassword, isOwner, children }) {
+  if (isOwner) return children;
+  return <div className="owner-lock">Owner password required to view/edit this section. Enter it in <b>Settings</b>.</div>;
+}
+
+function Members({ data, isOwner, ownerPassword, doAction }) {
+  const [form, setForm] = useState({ fullName: "", role: "Member", shareCapitalUgx: "", pin: "" });
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [lastIssuedPin, setLastIssuedPin] = useState(null);
+  const roles = (data.config.Roles || "").split(",");
+  const statuses = ["Active", "Suspended", "Archived"];
+  const participations = ["Active", "On leave", "Inactive"];
+  // Register helpers: last recorded contribution per member, and who counts
+  // toward quorum (declared Active participation, account status Active).
+  const lastContribution = (memberId) => {
+    const ts = (data.ledger || []).filter(l => String(l.related_member_id) === String(memberId) && normCat(l.category) === "member contribution")
+      .map(l => new Date(l.timestamp).getTime()).filter(t => !isNaN(t));
+    return ts.length ? Math.max(...ts) : null;
+  };
+  const sixMonthsAgo = Date.now() - 183 * 24 * 3600 * 1000;
+  const roster = (data.members || []).filter(m => m.status !== "Archived");
+  const declaredActive = roster.filter(m => m.status === "Active" && (m.participation || "Active") === "Active").length;
+  const quiet = roster.filter(m => { const t = lastContribution(m.member_id); return !t || t < sixMonthsAgo; });
+
+  const submit = async () => {
+    const res = await doAction({ action: "addMember", ownerPassword, ownerName: "Owner", fullName: form.fullName, role: form.role, shareCapitalUgx: Number(form.shareCapitalUgx), pin: form.pin || undefined });
+    if (res && res.initialPin) setLastIssuedPin({ name: form.fullName, pin: res.initialPin });
+    setForm({ fullName: "", role: "Member", shareCapitalUgx: "", pin: "" });
+  };
+
+  const resetPin = async (m) => {
+    const res = await doAction({ action: "resetMemberPin", ownerPassword, ownerName: "Owner", memberId: m.member_id });
+    if (res && res.newPin) setLastIssuedPin({ name: m.full_name, pin: res.newPin });
+  };
+
+  const startEdit = (m) => {
+    setEditingId(m.member_id);
+    setEditForm({ full_name: m.full_name, role: m.role, status: m.status, participation: m.participation || "Active", contact: m.contact || "", contact2: m.contact2 || "", status_note: m.status_note || "" });
+  };
+
+  const saveEdit = async (memberId) => {
+    await doAction({
+      action: "updateMember",
+      ownerPassword,
+      ownerName: "Owner",
+      memberId,
+      fields: {
+        full_name: editForm.full_name,
+        role: editForm.role,
+        status: editForm.status,
+        participation: editForm.participation,
+        contact: editForm.contact,
+        contact2: editForm.contact2,
+        status_note: editForm.status_note
+      },
+      reason: "Corrected via Members edit"
+    });
+    setEditingId(null);
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Members</div>
+        {isOwner && <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+          Made a mistake entering someone's name or role? Tap Edit here, or set status to Archived to remove a duplicate from equity calculations without deleting its history. Capital is managed in the Share Lots tab, not here — it's a derived total of each member's lots.
+        </p>}
+        {isOwner && <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6}}>
+          Declared active: <b>{declaredActive}</b> of {roster.length} members · quorum needs at least 2 ({declaredActive >= 2 ? "met" : "NOT met"}).
+          {quiet.length > 0 && " No contribution recorded in the last 6 months: " + quiet.map(m => m.full_name).join(", ") + ". Contributions are not the only kind of activity, so confirm before starting the check-in steps."}
+        </p>}
+        <table>
+          <thead><tr><th>Name</th><th>Role</th><th>Capital</th><th>Equity</th><th>Status</th>{isOwner && <th></th>}</tr></thead>
+          <tbody>
+            {(data.members || []).map(m => (
+              editingId === m.member_id ? (
+                <React.Fragment key={m.member_id}>
+                <tr>
+                  <td><input value={editForm.full_name} onChange={e => setEditForm({...editForm, full_name: e.target.value})} /></td>
+                  <td>
+                    <select value={editForm.role} onChange={e => setEditForm({...editForm, role: e.target.value})}>
+                      {roles.map(r => <option key={r} value={r}>{r}</option>)}
+                    </select>
+                  </td>
+                  <td className="amount">{m.share_capital_ugx === null ? "—" : fmtUgx(m.share_capital_ugx)}</td>
+                  <td className="mono">{(Number(m.equity_bps) / 100).toFixed(2)}%</td>
+                  <td>
+                    <select value={editForm.status} onChange={e => setEditForm({...editForm, status: e.target.value})}>
+                      {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </td>
+                  <td>
+                    <button className="btn gold" onClick={() => saveEdit(m.member_id)}>Save</button>{" "}
+                    <button className="btn ghost" onClick={() => setEditingId(null)}>Cancel</button>
+                  </td>
+                </tr>
+                <tr><td colSpan="6">
+                  <div className="form-grid">
+                    <div className="field"><label>Participation (policy status)</label>
+                      <select value={editForm.participation} onChange={e => setEditForm({...editForm, participation: e.target.value})}>
+                        {participations.map(x => <option key={x} value={x}>{x}</option>)}
+                      </select>
+                    </div>
+                    <div className="field"><label>Board resolution / note for this status</label><input value={editForm.status_note} onChange={e => setEditForm({...editForm, status_note: e.target.value})} placeholder="e.g. Resolution of 2026-12-01" /></div>
+                    <div className="field"><label>Phone / contact</label><input value={editForm.contact} onChange={e => setEditForm({...editForm, contact: e.target.value})} /></div>
+                    <div className="field"><label>Second contact (WhatsApp, email)</label><input value={editForm.contact2} onChange={e => setEditForm({...editForm, contact2: e.target.value})} /></div>
+                  </div>
+                </td></tr>
+                </React.Fragment>
+              ) : (
+                <tr key={m.member_id}>
+                  <td>{m.full_name}</td>
+                  <td><span className="badge-role">{m.role}</span></td>
+                  <td className="amount">{m.share_capital_ugx === null ? "—" : fmtUgx(m.share_capital_ugx)}</td>
+                  <td className="mono">{m.equity_bps === null ? "—" : (Number(m.equity_bps) / 100).toFixed(2) + "%"}</td>
+                  <td>{m.status}{isOwner && <div style={{fontSize:11,color:"var(--text-muted)"}}>{m.participation || "Active"} · last contribution {lastContribution(m.member_id) ? new Date(lastContribution(m.member_id)).toLocaleDateString() : "none"}{m.status_note ? " · " + m.status_note : ""}</div>}</td>
+                  {isOwner && <td><button className="btn ghost" onClick={() => startEdit(m)}>Edit</button> <button className="btn ghost" onClick={() => resetPin(m)}>Reset PIN</button></td>}
+                </tr>
+              )
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {lastIssuedPin && (
+        <div className="owner-lock">
+          PIN for <b>{lastIssuedPin.name}</b>: <span className="mono" style={{fontSize:16}}>{lastIssuedPin.pin}</span> — relay this to them privately (WhatsApp/SMS/in person). It won't be shown again.
+        </div>
+      )}
+      <div className="card">
+        <div className="section-title">Add Member</div>
+        <OwnerGate ownerPassword={ownerPassword} isOwner={isOwner}>
+          <div className="form-grid">
+            <div className="field"><label>Full name</label><input value={form.fullName} onChange={e => setForm({...form, fullName: e.target.value})} /></div>
+            <div className="field"><label>Role</label>
+              <select value={form.role} onChange={e => setForm({...form, role: e.target.value})}>
+                {roles.map(r => <option key={r} value={r}>{r}</option>)}
+              </select>
+            </div>
+            <div className="field"><label>Initial share capital (UGX)</label><input type="number" value={form.shareCapitalUgx} onChange={e => setForm({...form, shareCapitalUgx: e.target.value})} /></div>
+            <div className="field"><label>PIN (optional — leave blank to auto-generate)</label><input value={form.pin} onChange={e => setForm({...form, pin: e.target.value})} placeholder="e.g. 4821" /></div>
+          </div>
+          <button className="btn gold" disabled={!form.fullName} onClick={submit}>Add member</button>
+        </OwnerGate>
+      </div>
+    </div>
+  );
+}
+
+function Ledger({ data, me, isOwner, ownerPassword, doAction }) {
+  const categories = (data.config.LedgerCategories || "").split(",");
+  const [form, setForm] = useState({ category: categories[0] || "", amountUgx: "", description: "", relatedMemberId: "", transactionDate: "", fund: "", relatedBatchId: "" });
+
+  const submit = async () => {
+    if (!me) return;
+    await doAction({ action: "addLedgerEntry", category: form.category, amountUgx: Number(form.amountUgx), description: form.description, relatedMemberId: form.relatedMemberId || undefined, transactionDate: form.transactionDate || undefined, fund: form.fund || undefined, relatedBatchId: form.relatedBatchId || undefined });
+    setForm({ category: categories[0] || "", amountUgx: "", description: "", relatedMemberId: "", transactionDate: "", fund: "", relatedBatchId: "" });
+  };
+
+  const verify = (id) => doAction({ action: "verifyTransaction", ownerPassword, ownerName: "Owner", transactionId: id });
+
+  const cashInSet = listCfg((data.config || {}).CashInCategories, "Revenue,member contribution");
+  const setFund = (l, fund) => doAction(
+    { action: "setLedgerFund", ownerPassword, ownerName: "Owner", transactionId: l.transaction_id, fund: fund, reason: "Tagged via Ledger table" },
+    (prev) => ({ ...prev, ledger: prev.ledger.map(x => x.transaction_id === l.transaction_id ? { ...x, fund: fund } : x) })
+  );
+  // A mistaken entry is never deleted (the ledger is append-only). Reversing
+  // adds an offsetting entry that cancels it everywhere on the dashboard.
+  const ledgerIds = new Set((data.ledger || []).map(x => String(x.transaction_id)));
+  const isRev = (x) => !!x.reversal_of && ledgerIds.has(String(x.reversal_of));
+  const reversedIds = new Set((data.ledger || []).filter(isRev).map(x => String(x.reversal_of)));
+  const reverse = async (l) => {
+    const reason = window.prompt("Reverse this entry?\n" + l.description + " — UGX " + l.amount_ugx + "\n\nReason (kept in the audit log):", "Duplicate entry");
+    if (reason === null) return;
+    await doAction({ action: "reverseTransaction", ownerPassword, ownerName: "Owner", transactionId: l.transaction_id, reason: reason });
+  };
+
+  const [fixingId, setFixingId] = useState(null);
+  const [fixMemberId, setFixMemberId] = useState("");
+  const saveFix = async (transactionId) => {
+    await doAction(
+      { action: "setLedgerRelatedMember", ownerPassword, ownerName: "Owner", transactionId, relatedMemberId: fixMemberId, reason: "Corrected via Ledger table" },
+      (prev) => ({ ...prev, ledger: prev.ledger.map(l => l.transaction_id === transactionId ? { ...l, related_member_id: fixMemberId } : l) })
+    );
+    setFixingId(null);
+  };
+
+  const [fixingDateId, setFixingDateId] = useState(null);
+  const [fixDate, setFixDate] = useState("");
+  const saveDateFix = async (transactionId) => {
+    const newTimestamp = new Date(fixDate + 'T12:00:00').toISOString();
+    await doAction(
+      { action: "setLedgerDate", ownerPassword, ownerName: "Owner", transactionId, newDate: fixDate, reason: "Corrected via Ledger table" },
+      (prev) => ({ ...prev, ledger: prev.ledger.map(l => l.transaction_id === transactionId ? { ...l, timestamp: newTimestamp } : l) })
+    );
+    setFixingDateId(null);
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Add Transaction</div>
+        {!me && <p style={{fontSize:12,color:"var(--text-muted)"}}>Select your name at the top right first.</p>}
+        <div className="form-grid">
+          <div className="field"><label>Category</label>
+            <select value={form.category} onChange={e => setForm({...form, category: e.target.value})}>
+              {categories.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="field"><label>Amount (UGX)</label><input type="number" value={form.amountUgx} onChange={e => setForm({...form, amountUgx: e.target.value})} /></div>
+          <div className="field"><label>Contributing/related member (optional)</label>
+            <select value={form.relatedMemberId} onChange={e => setForm({...form, relatedMemberId: e.target.value})}>
+              <option value="">— same as who's recording this —</option>
+              {(data.members || []).map(m => <option key={m.member_id} value={m.member_id}>{m.full_name}</option>)}
+            </select>
+          </div>
+          <div className="field"><label>When did this actually happen? (leave blank for today)</label><input type="date" value={form.transactionDate} onChange={e => setForm({...form, transactionDate: e.target.value})} /></div>
+        </div>
+        <div className="field"><label>Fund (for spending: what is it for?)</label>
+          <select value={form.fund} onChange={e => setForm({...form, fund: e.target.value})}>
+            <option value="">— none (money coming in) —</option>
+            <option value="Investment">Investment (birds, equipment)</option>
+            <option value="Operations">Operations (feed, medicine, fees)</option>
+            <option value="Knowledge">Knowledge (training, pilots)</option>
+            <option value="Reserve">Reserve (losses, emergencies)</option>
+            <option value="All">All funds (share payout)</option>
+          </select>
+        </div>
+        <div className="field"><label>Related batch (optional — for feed, medicine or sales, not for buying the birds)</label>
+          <select value={form.relatedBatchId} onChange={e => setForm({...form, relatedBatchId: e.target.value})}>
+            <option value="">— none —</option>
+            {(data.batches || []).map(b => <option key={b.batch_id} value={b.batch_id}>{b.label}</option>)}
+          </select>
+        </div>
+        <div className="field"><label>Description</label><input value={form.description} onChange={e => setForm({...form, description: e.target.value})} /></div>
+        <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6}}>
+          "By" always shows whoever is logged in submitting this — that's an accountability record, not who the money is from. If you're entering someone else's contribution (e.g. the Chairman logging the MD's cash), set "Contributing/related member" above so the ledger shows whose money it actually is.
+        </p>
+        <button className="btn gold" disabled={!me || !form.amountUgx} onClick={submit}>Record transaction</button>
+      </div>
+      <div className="card">
+        <div className="section-title">All Transactions</div>
+        <table>
+          <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Entered by</th><th>Contribution from</th><th>Fund</th><th>Amount</th><th>Status</th>{isOwner && <th></th>}</tr></thead>
+          <tbody>
+            {(data.ledger || []).slice().reverse().map(l => {
+              const recorder = (data.members || []).find(m => m.member_id === l.recorded_by);
+              const contributor = (data.members || []).find(m => m.member_id === l.related_member_id);
+              return (
+                <tr key={l.transaction_id}>
+                  <td>
+                    {fixingDateId === l.transaction_id ? (
+                      <span>
+                        <input type="date" value={fixDate} onChange={e => setFixDate(e.target.value)} style={{width:140}} />{" "}
+                        <button className="btn gold" onClick={() => saveDateFix(l.transaction_id)}>Save</button>{" "}
+                        <button className="btn ghost" onClick={() => setFixingDateId(null)}>Cancel</button>
+                      </span>
+                    ) : (
+                      <span>
+                        {new Date(l.timestamp).toLocaleDateString()}
+                        {isOwner && <button className="btn ghost" style={{marginLeft:6}} onClick={() => { setFixingDateId(l.transaction_id); setFixDate(new Date(l.timestamp).toISOString().slice(0,10)); }}>Fix</button>}
+                      </span>
+                    )}
+                  </td>
+                  <td>{l.category}</td>
+                  <td>{l.description}{l.related_batch_id && <div style={{fontSize:11,color:"var(--text-muted)"}}>Batch: {((data.batches || []).find(b => b.batch_id === l.related_batch_id) || {}).label || ""}</div>}</td>
+                  <td>{recorder ? recorder.full_name : l.recorded_by}</td>
+                  <td>
+                    {fixingId === l.transaction_id ? (
+                      <span>
+                        <select value={fixMemberId} onChange={e => setFixMemberId(e.target.value)}>
+                          <option value="">— choose —</option>
+                          {(data.members || []).map(m => <option key={m.member_id} value={m.member_id}>{m.full_name}</option>)}
+                        </select>{" "}
+                        <button className="btn gold" onClick={() => saveFix(l.transaction_id)}>Save</button>{" "}
+                        <button className="btn ghost" onClick={() => setFixingId(null)}>Cancel</button>
+                      </span>
+                    ) : (
+                      <span>
+                        {contributor ? contributor.full_name : (l.related_member_id ? l.related_member_id : "—")}
+                        {isOwner && <button className="btn ghost" style={{marginLeft:6}} onClick={() => { setFixingId(l.transaction_id); setFixMemberId(l.related_member_id || ""); }}>Fix</button>}
+                      </span>
+                    )}
+                  </td>
+                  <td>{isOwner && !isRev(l) && !cashInSet.includes(normCat(l.category))
+                    ? <select value={l.fund || ""} onChange={e => setFund(l, e.target.value)} style={{maxWidth:105}}><option value="">— tag —</option><option value="Investment">Investment</option><option value="Operations">Operations</option><option value="Knowledge">Knowledge</option><option value="Reserve">Reserve</option><option value="All">All (payout)</option></select>
+                    : (l.fund || "")}</td>
+                  <td className="amount">{fmtUgx(l.amount_ugx)}</td>
+                  <td>{reversedIds.has(String(l.transaction_id)) ? <span className="stamp Rejected">REVERSED</span> : <span className={"stamp " + l.verification_state}>{l.verification_state}</span>}</td>
+                  {isOwner && <td>
+                    {reversedIds.has(String(l.transaction_id))
+                      ? <span className="stamp Rejected">REVERSED</span>
+                      : <span>
+                          {l.verification_state === "Pending" && <button className="btn ghost" onClick={() => verify(l.transaction_id)}>Verify</button>}{" "}
+                          {!isRev(l) && <button className="btn ghost" onClick={() => reverse(l)}>Reverse</button>}
+                        </span>}
+                  </td>}
+                </tr>
+              );
+            })}
+            {(data.ledger || []).length === 0 && <tr><td colSpan="7" className="empty">No transactions yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Batches({ data, me, isOwner, ownerPassword, doAction }) {
+  const [form, setForm] = useState({ label: "", initialQuantity: "", purchaseCostUgx: "", startDate: "" });
+  const [logForm, setLogForm] = useState({ batchId: "", eventType: "", quantityAffected: "", notes: "", eventDate: "" });
+  const eventTypes = (data.config.HealthEventTypes || "").split(",");
+
+  const [valueEditId, setValueEditId] = useState(null);
+  const [vf, setVf] = useState({ cocks: "", hens: "", cockVal: "", henVal: "" });
+  const openValue = (b) => {
+    const cocks = Number(b.cocks_alive || 0), hens = Number(b.hens_alive || 0);
+    const fallback = Math.round(Number(b.estimated_asset_value_ugx || 0) / Math.max(1, Number(b.initial_quantity || 1)));
+    setVf(cocks + hens > 0
+      ? { cocks: String(cocks), hens: String(hens), cockVal: String(b.cock_value_ugx || ""), henVal: String(b.hen_value_ugx || "") }
+      : { cocks: "", hens: "", cockVal: String(fallback), henVal: String(fallback) });
+    setValueEditId(b.batch_id);
+  };
+  const saveValue = async (b) => {
+    const alive = batchValuation(b).active;
+    if (alive <= 0) return;
+    const cocks = Number(vf.cocks || 0), hens = Number(vf.hens || 0);
+    const cv = Number(vf.cockVal || 0), hv = Number(vf.henVal || 0);
+    if (![cocks, hens, cv, hv].every(n => Number.isFinite(n) && n >= 0) || cocks % 1 || hens % 1) { window.alert("Enter whole numbers (0 or more)."); return; }
+    if (cocks + hens !== alive) { window.alert("Cocks + hens must equal the birds alive now (" + alive + ")."); return; }
+    const avg = (cocks * cv + hens * hv) / alive;
+    const fields = { cocks_alive: cocks, hens_alive: hens, cock_value_ugx: cv, hen_value_ugx: hv, estimated_asset_value_ugx: Math.round(avg * Number(b.initial_quantity || 0)) };
+    await doAction(
+      { action: "updateBatch", ownerPassword, ownerName: "Owner", batchId: b.batch_id, fields, reason: "Valued: " + cocks + " cocks @ " + cv + ", " + hens + " hens @ " + hv },
+      (prev) => ({ ...prev, batches: prev.batches.map(x => x.batch_id === b.batch_id ? { ...x, ...fields } : x) })
+    );
+    setValueEditId(null);
+  };
+
+  const addBatch = async () => {
+    await doAction({ action: "addBatch", ownerPassword, ownerName: "Owner", label: form.label, initialQuantity: Number(form.initialQuantity), purchaseCostUgx: Number(form.purchaseCostUgx), startDate: form.startDate || undefined });
+    setForm({ label: "", initialQuantity: "", purchaseCostUgx: "", startDate: "" });
+  };
+
+  const addLog = async () => {
+    if (!me || !logForm.batchId) return;
+    const reducing = ["Mortality", "Theft", "Loss", "Sale"].includes(logForm.eventType);
+    const batch = (data.batches || []).find(x => x.batch_id === logForm.batchId);
+    const qty = Number(logForm.quantityAffected || 0);
+    if (reducing && batch) {
+      const alive = Number(batch.current_active_quantity || 0);
+      if (qty <= 0) { window.alert("Enter how many birds were affected."); return; }
+      if (qty > alive) { window.alert("Only " + Math.max(0, alive) + " bird(s) are alive in " + batch.label + ". You can't log " + qty + "."); return; }
+    }
+    await doAction({ action: "addHealthLog", batchId: logForm.batchId, eventType: logForm.eventType, quantityAffected: Number(logForm.quantityAffected || 0), notes: logForm.notes, eventDate: logForm.eventDate || undefined });
+    setLogForm({ batchId: "", eventType: "", quantityAffected: "", notes: "", eventDate: "" });
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Batches</div>
+        <table>
+          <thead><tr><th>Batch</th><th>Started</th><th>Initial</th><th>Active now</th><th>Cost</th><th>Value now</th><th>Status</th></tr></thead>
+          <tbody>
+            {(data.batches || []).map(b => (
+              <tr key={b.batch_id}>
+                <td>{b.label}</td>
+                <td>{b.start_date ? new Date(b.start_date).toLocaleDateString() : ""}</td>
+                <td>{b.initial_quantity}</td>
+                <td>{Number(b.current_active_quantity) < 0
+                  ? <span style={{color:"var(--danger)"}}>{b.current_active_quantity} ⚠<div style={{fontSize:11}}>more losses logged than birds bought — see Recent Health Events</div></span>
+                  : b.current_active_quantity}</td>
+                <td className="amount">{fmtUgx(b.purchase_cost_ugx)}</td>
+                <td className="amount">
+                  <div>{fmtUgx(Math.round(batchValuation(b).value))}</div>
+                  {batchValuation(b).active > 0 && (Number(b.cocks_alive || 0) + Number(b.hens_alive || 0)) > 0 && (
+                    <div style={{fontSize:11,color:"var(--text-muted)"}}>{Number(b.cocks_alive || 0)} {Number(b.cocks_alive || 0) === 1 ? "cock" : "cocks"} @ {Number(b.cock_value_ugx || 0).toLocaleString()} · {Number(b.hens_alive || 0)} {Number(b.hens_alive || 0) === 1 ? "hen" : "hens"} @ {Number(b.hen_value_ugx || 0).toLocaleString()}</div>
+                  )}
+                  {batchValuation(b).outdated && <div style={{fontSize:11,color:"var(--danger)"}}>birds changed — re-value</div>}
+                  {isOwner && batchValuation(b).active > 0 && <button className="btn ghost" style={{marginTop:4}} onClick={() => openValue(b)}>Set values</button>}
+                </td>
+                <td>{b.status}</td>
+              </tr>
+            ))}
+            {(data.batches || []).length === 0 && <tr><td colSpan="7" className="empty">No batches yet.</td></tr>}
+          </tbody>
+        </table>
+        <p style={{fontSize:12,color:"var(--text-muted)",marginTop:10}}>
+          Value now = what the birds still alive are worth today. The owner says how many cocks and hens are alive and what each sells for. If birds die or are sold later, the value follows the batch's average per bird until you re-value.
+        </p>
+      </div>
+
+      {valueEditId && (() => {
+        const b = (data.batches || []).find(x => x.batch_id === valueEditId);
+        if (!b) return null;
+        const alive = batchValuation(b).active;
+        return (
+          <div className="card">
+            <div className="section-title">Value birds — {b.label}</div>
+            <p style={{fontSize:12,color:"var(--text-muted)"}}>Birds alive now: {alive}. Cocks + hens must add up to {alive}. Use what each bird would sell for today.</p>
+            <div className="form-grid">
+              <div className="field"><label>Cocks alive</label><input type="number" value={vf.cocks} onChange={e => setVf({...vf, cocks: e.target.value})} /></div>
+              <div className="field"><label>Value per cock (UGX)</label><input type="number" value={vf.cockVal} onChange={e => setVf({...vf, cockVal: e.target.value})} /></div>
+              <div className="field"><label>Hens alive</label><input type="number" value={vf.hens} onChange={e => setVf({...vf, hens: e.target.value})} /></div>
+              <div className="field"><label>Value per hen (UGX)</label><input type="number" value={vf.henVal} onChange={e => setVf({...vf, henVal: e.target.value})} /></div>
+            </div>
+            <button className="btn gold" onClick={() => saveValue(b)}>Save values</button>{" "}
+            <button className="btn ghost" onClick={() => setValueEditId(null)}>Cancel</button>
+          </div>
+        );
+      })()}
+
+      <div className="card">
+        <div className="section-title">New Batch</div>
+        <OwnerGate ownerPassword={ownerPassword} isOwner={isOwner}>
+          <div className="form-grid">
+            <div className="field"><label>Label (e.g. "June Birds")</label><input value={form.label} onChange={e => setForm({...form, label: e.target.value})} /></div>
+            <div className="field"><label>Initial quantity</label><input type="number" value={form.initialQuantity} onChange={e => setForm({...form, initialQuantity: e.target.value})} /></div>
+            <div className="field"><label>Purchase cost (UGX)</label><input type="number" value={form.purchaseCostUgx} onChange={e => setForm({...form, purchaseCostUgx: e.target.value})} /></div>
+            <div className="field"><label>Start date (leave blank for today)</label><input type="date" value={form.startDate} onChange={e => setForm({...form, startDate: e.target.value})} /></div>
+          </div>
+          <button className="btn gold" disabled={!form.label} onClick={addBatch}>Create batch</button>
+        </OwnerGate>
+      </div>
+
+      <div className="card">
+        <div className="section-title">Log Health Event</div>
+        {!me && <p style={{fontSize:12,color:"var(--text-muted)"}}>Select your name at the top right first.</p>}
+        <div className="form-grid">
+          <div className="field"><label>Batch</label>
+            <select value={logForm.batchId} onChange={e => setLogForm({...logForm, batchId: e.target.value})}>
+              <option value="">— choose —</option>
+              {(data.batches || []).map(b => <option key={b.batch_id} value={b.batch_id}>{b.label}</option>)}
+            </select>
+          </div>
+          <div className="field"><label>Event type</label>
+            <select value={logForm.eventType} onChange={e => setLogForm({...logForm, eventType: e.target.value})}>
+              <option value="">— choose —</option>
+              {eventTypes.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div className="field"><label>Quantity affected</label><input type="number" value={logForm.quantityAffected} onChange={e => setLogForm({...logForm, quantityAffected: e.target.value})} /></div>
+          <div className="field"><label>When did this happen? (leave blank for today)</label><input type="date" value={logForm.eventDate} onChange={e => setLogForm({...logForm, eventDate: e.target.value})} /></div>
+          <div className="field"><label>Notes</label><input value={logForm.notes} onChange={e => setLogForm({...logForm, notes: e.target.value})} /></div>
+        </div>
+        <button className="btn gold" disabled={!me || !logForm.batchId || !logForm.eventType} onClick={addLog}>Log event</button>
+      </div>
+
+      <div className="card">
+        <div className="section-title">Recent Health Events</div>
+        <table>
+          <thead><tr><th>Date</th><th>Batch</th><th>Event</th><th>Qty</th><th>Notes</th></tr></thead>
+          <tbody>
+            {[...(data.healthLog || [])].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 12).map(l => {
+              const bt = (data.batches || []).find(x => x.batch_id === l.batch_id);
+              return (
+                <tr key={l.log_id}>
+                  <td>{new Date(l.timestamp).toLocaleDateString()}</td>
+                  <td>{bt ? bt.label : "—"}</td>
+                  <td>{l.event_type}</td>
+                  <td>{l.quantity_affected}</td>
+                  <td>{l.notes}</td>
+                </tr>
+              );
+            })}
+            {(data.healthLog || []).length === 0 && <tr><td colSpan="5" className="empty">No health events yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Reports({ data }) {
+  const ledger = data.ledger || [];
+  const batches = data.batches || [];
+  const healthLog = data.healthLog || [];
+  const dailyNotes = data.dailyNotes || [];
+
+  // --- Per-batch ROI ---
+  const signedAll = signedLedger(ledger);
+  const batchReports = batches.map(b => {
+    const batchLedger = signedAll.filter(l => l.related_batch_id === b.batch_id);
+    const revenue = batchLedger.filter(l => l.category === "Revenue").reduce((s, l) => s + l._amt, 0);
+    const expenditure = batchLedger.filter(l => l.category === "Expenditure" || l.category === "AssetLoss").reduce((s, l) => s + l._amt, 0);
+    const totalCost = Number(b.purchase_cost_ugx || 0) + expenditure;
+    // Only birds still alive have value; dead or sold birds are already a cost.
+    const netPosition = revenue + Math.round(batchValuation(b).value) - totalCost;
+    const roiPct = totalCost > 0 ? (netPosition / totalCost) * 100 : 0;
+
+    const logs = healthLog.filter(l => l.batch_id === b.batch_id);
+    const mortality = logs.filter(l => l.event_type === "Mortality").reduce((s, l) => s + Number(l.quantity_affected || 0), 0);
+    const mortalityRate = Number(b.initial_quantity) > 0 ? (mortality / Number(b.initial_quantity)) * 100 : 0;
+    const stolen = logs.filter(l => l.event_type === "Theft" || l.event_type === "Loss").reduce((s, l) => s + Number(l.quantity_affected || 0), 0);
+
+    const notes = dailyNotes.filter(n => n.batch_id === b.batch_id);
+    const totalFeedCost = notes.reduce((s, n) => s + Number(n.feed_cost_ugx || 0), 0);
+    const totalEggs = notes.reduce((s, n) => s + Number(n.eggs_produced || 0), 0);
+    const feedCostPerBird = Number(b.current_active_quantity) > 0 ? totalFeedCost / Number(b.current_active_quantity) : 0;
+
+    return { ...b, revenue, totalCost, netPosition, roiPct, mortality, stolen, mortalityRate, totalFeedCost, totalEggs, feedCostPerBird };
+  });
+
+  // --- Monthly P&L trend ---
+  const monthly = {};
+  signedAll.forEach(l => {
+    const month = new Date(l._ts).toISOString().slice(0, 7); // YYYY-MM
+    if (!monthly[month]) monthly[month] = { revenue: 0, expenditure: 0 };
+    if (l.category === "Revenue") monthly[month].revenue += l._amt;
+    if (l.category === "Expenditure" || l.category === "AssetLoss") monthly[month].expenditure += l._amt;
+  });
+  const months = Object.keys(monthly).sort();
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Batch Performance</div>
+        <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+          Net position = revenue + value of the birds still alive − (purchase cost + recorded expenditure/losses). Birds that died or were sold no longer count as value. ROI is net position over total cost.
+        </p>
+        <table>
+          <thead><tr><th>Batch</th><th>Revenue</th><th>Total Cost</th><th>Net</th><th>ROI</th><th>Mortality</th><th>Feed/bird</th><th>Eggs (total)</th></tr></thead>
+          <tbody>
+            {batchReports.map(b => (
+              <tr key={b.batch_id}>
+                <td>{b.label}</td>
+                <td className="amount">{fmtUgx(b.revenue)}</td>
+                <td className="amount">{fmtUgx(b.totalCost)}</td>
+                <td className={"amount " + (b.netPosition >= 0 ? "pos" : "neg")}>{fmtUgx(b.netPosition)}</td>
+                <td className={"mono " + (b.roiPct >= 0 ? "pos" : "neg")}>{b.roiPct.toFixed(1)}%</td>
+                <td className="mono">{b.mortalityRate.toFixed(1)}% ({b.mortality}){b.stolen > 0 && <div style={{fontSize:11,color:"var(--danger)"}}>+{b.stolen} stolen/lost</div>}</td>
+                <td className="amount">{fmtUgx(Math.round(b.feedCostPerBird))}</td>
+                <td className="mono">{b.totalEggs}</td>
+              </tr>
+            ))}
+            {batchReports.length === 0 && <tr><td colSpan="8" className="empty">No batches yet — reports will populate as you log data.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="card">
+        <div className="section-title">Monthly Income &amp; Spending</div>
+        <table>
+          <thead><tr><th>Month</th><th>Revenue</th><th>Expenditure &amp; Losses</th><th>Net</th></tr></thead>
+          <tbody>
+            {months.map(m => {
+              const row = monthly[m];
+              const net = row.revenue - row.expenditure;
+              return (
+                <tr key={m}>
+                  <td>{m}</td>
+                  <td className="amount pos">{fmtUgx(row.revenue)}</td>
+                  <td className="amount neg">{fmtUgx(row.expenditure)}</td>
+                  <td className={"amount " + (net >= 0 ? "pos" : "neg")}>{fmtUgx(net)}</td>
+                </tr>
+              );
+            })}
+            {months.length === 0 && <tr><td colSpan="4" className="empty">No transactions yet.</td></tr>}
+          </tbody>
+        </table>
+        <p style={{fontSize:12,color:"var(--text-muted)",marginTop:10}}>
+          This trend gets more useful the longer the group records consistently — a few months of data will start showing seasonality.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Ideas({ data, me, isOwner, ownerPassword, doAction }) {
+  const [form, setForm] = useState({ title: "", description: "" });
+  const statuses = ["New", "Planned", "Done", "Rejected"];
+
+  const submit = async () => {
+    if (!me || !form.title) return;
+    await doAction({ action: "addIdea", title: form.title, description: form.description });
+    setForm({ title: "", description: "" });
+  };
+
+  const setStatus = (ideaId, status) => doAction({ action: "updateIdeaStatus", ownerPassword, ownerName: "Owner", ideaId, status });
+
+  const backlog = (data.backlog || []).slice().reverse();
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Drop a New Idea</div>
+        {!me && <p style={{fontSize:12,color:"var(--text-muted)"}}>Select your name at the top right first.</p>}
+        <div className="field"><label>Title</label><input value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. Add loan tracking module" /></div>
+        <div className="field"><label>Description (optional)</label><textarea rows="3" value={form.description} onChange={e => setForm({...form, description: e.target.value})} /></div>
+        <button className="btn gold" disabled={!me || !form.title} onClick={submit}>Add to backlog</button>
+      </div>
+
+      <div className="card">
+        <div className="section-title">Backlog</div>
+        <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+          Ideas land here instantly without touching code. Batch a few related "Planned" items together for the next deploy instead of rebuilding one at a time.
+        </p>
+        <table>
+          <thead><tr><th>Title</th><th>Description</th><th>By</th><th>Status</th>{isOwner && <th>Set status</th>}</tr></thead>
+          <tbody>
+            {backlog.map(idea => {
+              const member = (data.members || []).find(m => m.member_id === idea.submitted_by);
+              return (
+                <tr key={idea.idea_id}>
+                  <td>{idea.title}</td>
+                  <td style={{color:"var(--text-muted)"}}>{idea.description}</td>
+                  <td>{member ? member.full_name : idea.submitted_by}</td>
+                  <td><span className={"stamp " + idea.status}>{idea.status}</span></td>
+                  {isOwner && (
+                    <td>
+                      <select value={idea.status} onChange={e => setStatus(idea.idea_id, e.target.value)}>
+                        {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+            {backlog.length === 0 && <tr><td colSpan={isOwner ? 5 : 4} className="empty">No ideas yet — the next one you think of goes here.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function Funds({ data }) {
+  const f = computeFunds(data);
+  const cash = computeCash(data).cash;
+  const ratified = String((data.config || {}).FundPolicyRatified || "").toLowerCase() === "yes";
+  const sumBal = Math.round(f.rows.reduce((s, r) => s + r.balance, 0));
+  return (
+    <div>
+      {!ratified && <div style={{background:"#f6ecd0",border:"1px solid #e0cf9f",borderRadius:8,padding:"10px 12px",fontSize:13,marginBottom:12}}>Proposed split — the Board has not adopted the Fund Allocation Policy yet.</div>}
+      <div className="grid">
+        {f.rows.map(r => (
+          <div className="card" key={r.name}>
+            <div className="stat-label">{r.name} · {Math.round(r.pct)}%</div>
+            <div className="stat-value mono" style={{color: r.balance < 0 ? "var(--danger)" : undefined}}>{fmtUgx(Math.round(r.balance))}</div>
+            <div style={{fontSize:11,color:"var(--text-muted)",marginTop:4}}>Allocated {fmtUgx(Math.round(r.allocated))} · Spent {fmtUgx(Math.round(r.spent))}</div>
+            {r.balance < 0 && <div style={{fontSize:11,color:"var(--danger)"}}>Overspent — needs a Board decision</div>}
+          </div>
+        ))}
+      </div>
+      <p style={{fontSize:12,color:"var(--text-muted)"}}>
+        Funds {fmtUgx(sumBal)} − untagged spending {fmtUgx(Math.round(f.untagged))} = Cash at Hand {fmtUgx(cash)}.
+        {f.untagged > 0 && " Some spending has no fund yet: tag it in the Financial Ledger (Fund column)."}
+      </p>
+      <p style={{fontSize:12,color:"var(--text-muted)"}}>
+        Funds are labels on the same cash, not separate accounts. Money in (opening balance, contributions, sales) is divided by the split; if the split changes, all balances are restated.
+      </p>
+    </div>
+  );
+}
+
+function Withdrawals({ data, me, doAction }) {
+  const cfg = data.config || {};
+  const needed = Number(cfg.WithdrawalApprovalsNeeded || 2);
+  const names = String(cfg.WithdrawalApprovers || "").split(",").map(normCat).filter(Boolean);
+  const approverIds = (data.members || []).filter(m => m.status === "Active" && (names.length ? names.includes(normCat(m.full_name)) : (m.role === "Chairman" || m.role === "ManagingDirector"))).map(m => m.member_id);
+  const iAmApprover = approverIds.includes(me);
+  const nameOf = (id) => ((data.members || []).find(m => m.member_id === id) || {}).full_name || "—";
+  const [form, setForm] = useState({ amount: "", purpose: "", fund: "Operations" });
+  const [pin, setPin] = useState("");
+  const [ex, setEx] = useState({ id: null, ref: "", fee: "" });
+  const now = Date.now();
+  const rows = [...(data.withdrawals || [])].sort((a, b) => new Date(b.requested_at) - new Date(a.requested_at));
+  const parse = (w) => { try { return JSON.parse(w.approvals || "[]"); } catch (e) { return []; } };
+  const stateOf = (w) => (["Pending", "Approved"].includes(w.status) && w.expires_at && now > new Date(w.expires_at).getTime()) ? "Expired" : w.status;
+  const outstanding = rows.filter(w => w.status === "Executed").reduce((s, w) => s + Number(w.amount_ugx || 0), 0);
+  const cash = computeCash(data).cash;
+  const small = { fontSize: 12, color: "var(--text-muted)" };
+
+  const request = async () => {
+    await doAction({ action: "requestWithdrawal", amountUgx: Number(form.amount), purpose: form.purpose, fund: form.fund });
+    setForm({ amount: "", purpose: "", fund: "Operations" });
+  };
+  const decide = async (w, decision) => {
+    if (!pin) { window.alert("Enter your PIN first."); return; }
+    let reason;
+    if (decision === "reject") { reason = window.prompt("Reason for rejecting:"); if (!reason) return; }
+    await doAction({ action: "decideWithdrawal", requestId: w.request_id, decision: decision, pin: pin, reason: reason });
+    setPin("");
+  };
+  const execute = async (w) => {
+    await doAction({ action: "executeWithdrawal", requestId: w.request_id, momoReference: ex.ref, feeUgx: Number(ex.fee || 0) });
+    setEx({ id: null, ref: "", fee: "" });
+  };
+  const settle = async (w) => {
+    const note = window.prompt("Settle: confirm the cash is fully accounted for (spent and recorded in the Ledger, or returned). Note:", "All spent and recorded");
+    if (note === null) return;
+    await doAction({ action: "settleWithdrawal", requestId: w.request_id, note: note });
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Withdrawals</div>
+        <p style={small}>Each withdrawal needs a request and {needed} different people's approval (the requester counts if they are an approver). This records and checks; it cannot lock the mobile money wallet itself.</p>
+        <p style={small}>Cash at Hand {fmtUgx(cash)} − cash withdrawn but not yet settled {fmtUgx(outstanding)} = expected wallet balance <b>{fmtUgx(cash - outstanding)}</b>. Compare it with your real mobile money balance.</p>
+      </div>
+      <div className="card">
+        <div className="section-title">Request a withdrawal</div>
+        <div className="form-grid">
+          <div className="field"><label>Amount (UGX)</label><input type="number" value={form.amount} onChange={e => setForm({...form, amount: e.target.value})} /></div>
+          <div className="field"><label>Fund</label>
+            <select value={form.fund} onChange={e => setForm({...form, fund: e.target.value})}>{FUND_NAMES.map(f => <option key={f} value={f}>{f}</option>)}</select>
+          </div>
+          <div className="field"><label>What is it for?</label><input value={form.purpose} onChange={e => setForm({...form, purpose: e.target.value})} /></div>
+        </div>
+        <button className="btn gold" disabled={!form.amount || !form.purpose} onClick={request}>Send request</button>
+      </div>
+      <div className="card">
+        <div className="section-title">Requests</div>
+        {iAmApprover && <div className="field"><label>Your PIN (needed to approve or reject)</label><input type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value)} /></div>}
+        {rows.length === 0 && <p style={small}>No requests yet.</p>}
+        {rows.map(w => {
+          const ap = parse(w);
+          const st = stateOf(w);
+          return (
+            <div key={w.request_id} style={{borderTop:"1px solid #e6e1d3",padding:"10px 0"}}>
+              <div><b>{fmtUgx(w.amount_ugx)}</b> · {w.fund} · <b>{st}</b></div>
+              <div style={small}>{w.purpose} — requested by {nameOf(w.requested_by)}, {new Date(w.requested_at).toLocaleDateString()}</div>
+              <div style={small}>Approvals {ap.length} of {needed}: {ap.map(a => nameOf(a.member_id)).join(", ") || "none yet"}</div>
+              {w.status === "Rejected" && <div style={small}>Rejected by {nameOf(w.rejected_by)}: {w.reject_reason}</div>}
+              {(w.status === "Executed" || w.status === "Settled") && <div style={small}>Withdrawn by {nameOf(w.executed_by)}, ref {w.momo_reference}, fee {fmtUgx(w.fee_ugx || 0)}. Record any fee in the Ledger as Operations spending.</div>}
+              {w.status === "Settled" && <div style={small}>Settled: {w.settle_note}</div>}
+              {st === "Pending" && iAmApprover && !ap.some(a => a.member_id === me) && (
+                <div style={{marginTop:6}}><button className="btn gold" onClick={() => decide(w, "approve")}>Approve</button>{" "}<button className="btn ghost" onClick={() => decide(w, "reject")}>Reject</button></div>
+              )}
+              {st === "Approved" && (me === w.requested_by || iAmApprover) && (ex.id === w.request_id ? (
+                <div style={{marginTop:6}}>
+                  <div className="field"><label>Mobile money transaction reference</label><input value={ex.ref} onChange={e => setEx({...ex, ref: e.target.value})} /></div>
+                  <div className="field"><label>Withdrawal fee (UGX)</label><input type="number" value={ex.fee} onChange={e => setEx({...ex, fee: e.target.value})} /></div>
+                  <button className="btn gold" disabled={!ex.ref} onClick={() => execute(w)}>Save</button>{" "}<button className="btn ghost" onClick={() => setEx({ id: null, ref: "", fee: "" })}>Cancel</button>
+                </div>
+              ) : (
+                <div style={{marginTop:6}}><button className="btn ghost" onClick={() => setEx({ id: w.request_id, ref: "", fee: "" })}>I have withdrawn it</button></div>
+              ))}
+              {w.status === "Executed" && iAmApprover && <div style={{marginTop:6}}><button className="btn ghost" onClick={() => settle(w)}>Mark settled</button></div>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ShareLots({ data, isOwner, ownerPassword, doAction }) {
+  const activeMembers = (data.members || []).filter(m => m.status === "Active");
+  const lots = data.shareLots || [];
+  const memberName = (id) => { const m = (data.members || []).find(x => x.member_id === id); return m ? m.full_name : id; };
+
+  const [xfer, setXfer] = useState({ sellingMemberId: "", buyerMemberId: "", amountUgx: "", pricePaidUgx: "", resaleTerms: "", settlementTerms: "", notes: "" });
+  const [lastTransferLotId, setLastTransferLotId] = useState(null);
+  const submitTransfer = async () => {
+    const res = await doAction({
+      action: "transferShares", ownerPassword, ownerName: "Owner",
+      sellingMemberId: xfer.sellingMemberId, buyerMemberId: xfer.buyerMemberId,
+      amountUgx: Number(xfer.amountUgx), pricePaidUgx: xfer.pricePaidUgx ? Number(xfer.pricePaidUgx) : undefined,
+      resaleTerms: xfer.resaleTerms || undefined, settlementTerms: xfer.settlementTerms || undefined, notes: xfer.notes
+    });
+    if (res && res.lot_id) setLastTransferLotId(res.lot_id);
+    setXfer({ sellingMemberId: "", buyerMemberId: "", amountUgx: "", pricePaidUgx: "", resaleTerms: "", settlementTerms: "", notes: "" });
+  };
+
+  const [topup, setTopup] = useState({ lotId: "", addAmountUgx: "", additionalPricePaidUgx: "", reason: "" });
+  const submitTopup = async () => {
+    await doAction({
+      action: "adjustShareLot", ownerPassword, ownerName: "Owner",
+      lotId: topup.lotId, addAmountUgx: Number(topup.addAmountUgx),
+      additionalPricePaidUgx: topup.additionalPricePaidUgx ? Number(topup.additionalPricePaidUgx) : undefined,
+      reason: topup.reason
+    });
+    setTopup({ lotId: "", addAmountUgx: "", additionalPricePaidUgx: "", reason: "" });
+  };
+
+  const [newLot, setNewLot] = useState({ memberId: "", amountUgx: "", notes: "" });
+  const submitNewLot = async () => {
+    await doAction({ action: "addShareLot", ownerPassword, ownerName: "Owner", memberId: newLot.memberId, amountUgx: Number(newLot.amountUgx), notes: newLot.notes });
+    setNewLot({ memberId: "", amountUgx: "", notes: "" });
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">Share Lots</div>
+        <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+          Each lot is an independently tracked slice of equity — its own source, price, and resale/settlement terms. A member's total capital is just the sum of their Active lots. Voting stays one-member-one-vote regardless of how many lots someone holds.
+        </p>
+        <table>
+          <thead><tr><th>Owner</th><th>Amount</th><th>Source</th><th>Acquired</th><th>From</th><th>Price paid</th><th>Status</th></tr></thead>
+          <tbody>
+            {lots.map(l => (
+              <tr key={l.lot_id}>
+                <td>{memberName(l.member_id)}</td>
+                <td className="amount">{fmtUgx(l.amount_ugx)}</td>
+                <td>{l.source}</td>
+                <td>{l.acquired_date}</td>
+                <td>{l.source_member_id ? memberName(l.source_member_id) : "—"}</td>
+                <td className="amount">{fmtUgx(l.price_paid_ugx)}</td>
+                <td><span className={"stamp " + (l.status === "Active" ? "Verified" : "Disputed")}>{l.status}</span></td>
+              </tr>
+            ))}
+            {lots.length === 0 && <tr><td colSpan="7" className="empty">No lots to show yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      <OwnerGate ownerPassword={ownerPassword} isOwner={isOwner}>
+        <div className="card">
+          <div className="section-title">Transfer Shares (Buyout)</div>
+          <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+            Per Governance Manual Section 6.8 — moves equity between members directly, without touching HVC's own treasury. Requires full Board disclosure if the buyer is a sitting officer.
+          </p>
+          <div className="form-grid">
+            <div className="field"><label>Selling member (resigning)</label>
+              <select value={xfer.sellingMemberId} onChange={e => setXfer({...xfer, sellingMemberId: e.target.value})}>
+                <option value="">— choose —</option>
+                {(data.members || []).map(m => <option key={m.member_id} value={m.member_id}>{m.full_name}</option>)}
+              </select>
+            </div>
+            <div className="field"><label>Buyer</label>
+              <select value={xfer.buyerMemberId} onChange={e => setXfer({...xfer, buyerMemberId: e.target.value})}>
+                <option value="">— choose —</option>
+                {activeMembers.map(m => <option key={m.member_id} value={m.member_id}>{m.full_name}</option>)}
+              </select>
+            </div>
+            <div className="field"><label>Equity amount being transferred (UGX)</label><input type="number" value={xfer.amountUgx} onChange={e => setXfer({...xfer, amountUgx: e.target.value})} /></div>
+            <div className="field"><label>Price actually paid (UGX, optional — defaults to amount)</label><input type="number" value={xfer.pricePaidUgx} onChange={e => setXfer({...xfer, pricePaidUgx: e.target.value})} /></div>
+            <div className="field"><label>Resale terms (optional)</label><input value={xfer.resaleTerms} onChange={e => setXfer({...xfer, resaleTerms: e.target.value})} placeholder="Standard Exit Policy applies if left blank" /></div>
+            <div className="field"><label>Settlement terms (optional)</label><input value={xfer.settlementTerms} onChange={e => setXfer({...xfer, settlementTerms: e.target.value})} placeholder="Standard Exit Policy applies if left blank" /></div>
+          </div>
+          <div className="field"><label>Notes (reason, Board approval reference, etc.)</label><input value={xfer.notes} onChange={e => setXfer({...xfer, notes: e.target.value})} /></div>
+          <button className="btn gold" disabled={!xfer.sellingMemberId || !xfer.buyerMemberId || !xfer.amountUgx} onClick={submitTransfer}>Execute transfer</button>
+          {lastTransferLotId && (
+            <p style={{fontSize:12,marginTop:10,color:"var(--text-muted)"}}>
+              New lot created: <span className="mono">{lastTransferLotId}</span> — copy this ID to use in "Top Up an Existing Lot" below if more balance needs adding to it.
+            </p>
+          )}
+        </div>
+
+        <div className="card">
+          <div className="section-title">Top Up an Existing Lot</div>
+          <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+            Use this to add a remaining balance into a specific lot that already exists — e.g. after a transfer, when the buyer's leftover contribution should grow that same acquired lot rather than start a new one.
+          </p>
+          <div className="form-grid">
+            <div className="field"><label>Lot ID</label><input value={topup.lotId} onChange={e => setTopup({...topup, lotId: e.target.value})} placeholder="Paste the lot_id" /></div>
+            <div className="field"><label>Amount to add (UGX)</label><input type="number" value={topup.addAmountUgx} onChange={e => setTopup({...topup, addAmountUgx: e.target.value})} /></div>
+            <div className="field"><label>Additional price paid (optional — defaults to amount)</label><input type="number" value={topup.additionalPricePaidUgx} onChange={e => setTopup({...topup, additionalPricePaidUgx: e.target.value})} /></div>
+          </div>
+          <div className="field"><label>Reason</label><input value={topup.reason} onChange={e => setTopup({...topup, reason: e.target.value})} /></div>
+          <button className="btn gold" disabled={!topup.lotId || !topup.addAmountUgx} onClick={submitTopup}>Add to lot</button>
+        </div>
+
+        <div className="card">
+          <div className="section-title">New Contribution (separate lot)</div>
+          <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+            For a fresh contribution unrelated to any transfer — creates a brand-new Organic lot for an existing member.
+          </p>
+          <div className="form-grid">
+            <div className="field"><label>Member</label>
+              <select value={newLot.memberId} onChange={e => setNewLot({...newLot, memberId: e.target.value})}>
+                <option value="">— choose —</option>
+                {activeMembers.map(m => <option key={m.member_id} value={m.member_id}>{m.full_name}</option>)}
+              </select>
+            </div>
+            <div className="field"><label>Amount (UGX)</label><input type="number" value={newLot.amountUgx} onChange={e => setNewLot({...newLot, amountUgx: e.target.value})} /></div>
+          </div>
+          <div className="field"><label>Notes</label><input value={newLot.notes} onChange={e => setNewLot({...newLot, notes: e.target.value})} /></div>
+          <button className="btn gold" disabled={!newLot.memberId || !newLot.amountUgx} onClick={submitNewLot}>Add contribution</button>
+        </div>
+      </OwnerGate>
+    </div>
+  );
+}
+
+function Settings({ data, session, isOwner, ownerPassword, setOwnerPassword, doAction }) {
+  const [pwInput, setPwInput] = useState("");
+  const [newCatKey, setNewCatKey] = useState("LedgerCategories");
+  const [newCatValue, setNewCatValue] = useState(data.config.LedgerCategories || "");
+  const [newPassword, setNewPassword] = useState("");
+  const [oldPin, setOldPin] = useState("");
+  const [newPin, setNewPin] = useState("");
+
+  const unlock = () => setOwnerPassword(pwInput);
+  const lock = () => setOwnerPassword("");
+
+  const saveConfig = () => doAction({ action: "updateConfig", ownerPassword, ownerName: "Owner", key: newCatKey, value: newCatValue, reason: "Updated via Settings" });
+  const rotatePassword = async () => {
+    await doAction({ action: "changeOwnerPassword", ownerPassword, ownerName: "Owner", newPassword });
+    setOwnerPassword(newPassword);
+    setNewPassword("");
+  };
+  const changePin = async () => {
+    await doAction({ action: "changeMyPin", memberId: session.memberId, oldPin, newPin });
+    setOldPin(""); setNewPin("");
+  };
+
+  const [recomputeResult, setRecomputeResult] = useState(null);
+  const recomputeBatches = async () => {
+    const res = await doAction({ action: "recomputeAllBatches", ownerPassword, ownerName: "Owner" });
+    setRecomputeResult(res.results || []);
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="section-title">My PIN</div>
+        <div className="form-grid">
+          <div className="field"><label>Current PIN</label><input type="password" inputMode="numeric" value={oldPin} onChange={e => setOldPin(e.target.value)} /></div>
+          <div className="field"><label>New PIN</label><input type="password" inputMode="numeric" value={newPin} onChange={e => setNewPin(e.target.value)} /></div>
+        </div>
+        <button className="btn gold" disabled={!oldPin || !newPin} onClick={changePin}>Update my PIN</button>
+      </div>
+      <div className="card">
+        <div className="section-title">Owner Access</div>
+        {!isOwner ? (
+          <div className="form-grid" style={{alignItems:"end"}}>
+            <div className="field"><label>Owner password</label><input type="password" value={pwInput} onChange={e => setPwInput(e.target.value)} /></div>
+            <button className="btn gold" onClick={unlock}>Unlock</button>
+          </div>
+        ) : (
+          <div>
+            <p style={{fontSize:13}}>Owner mode is unlocked on this device. This controls who can add members, batches, and change configuration — see the design doc's §4 for the full model.</p>
+            <button className="btn ghost" onClick={lock}>Lock owner mode</button>
+          </div>
+        )}
+      </div>
+
+      <OwnerGate ownerPassword={ownerPassword} isOwner={isOwner}>
+        <div className="card">
+          <div className="section-title">Extend the System (Config)</div>
+          <p style={{fontSize:12,color:"var(--text-muted)"}}>Edit these comma-separated lists to add new ledger categories or health event types without touching code. The frontend reads these dynamically.</p>
+          <div className="form-grid">
+            <div className="field"><label>Config key</label>
+              <select value={newCatKey} onChange={e => { setNewCatKey(e.target.value); setNewCatValue(data.config[e.target.value] || ""); }}>
+                <option value="LedgerCategories">LedgerCategories</option>
+                <option value="HealthEventTypes">HealthEventTypes</option>
+                <option value="Roles">Roles</option>
+                <option value="OpeningCashUgx">OpeningCashUgx (cash on hand before the Ledger)</option>
+                <option value="CashInCategories">CashInCategories (money coming in)</option>
+                <option value="CashOutCategories">CashOutCategories (money going out)</option>
+                <option value="FundSplit">FundSplit (e.g. Investment:50,Reserve:20,Knowledge:10,Operations:20)</option>
+                <option value="WithdrawalApprovers">WithdrawalApprovers (names, comma-separated; blank = Chairman and Managing Director)</option>
+                <option value="WithdrawalApprovalsNeeded">WithdrawalApprovalsNeeded (default 2)</option>
+                <option value="FundPolicyRatified">FundPolicyRatified (type yes once the Board adopts it)</option>
+              </select>
+            </div>
+            <div className="field"><label>Value (comma-separated)</label><input value={newCatValue} onChange={e => setNewCatValue(e.target.value)} /></div>
+          </div>
+          <button className="btn gold" onClick={saveConfig}>Save config</button>
+        </div>
+
+        <div className="card">
+          <div className="section-title">Rotate Owner Password</div>
+          <div className="form-grid">
+            <div className="field"><label>New owner password</label><input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /></div>
+            <button className="btn gold" disabled={!newPassword} onClick={rotatePassword}>Update password</button>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="section-title">Recompute Batch Quantities</div>
+          <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
+            Run this after manually editing or deleting rows directly in the Google Sheet — it recalculates every batch's active count fresh from HealthLog, no hand-counting needed.
+          </p>
+          <button className="btn gold" onClick={recomputeBatches}>Recompute all batches</button>
+          {recomputeResult && (
+            <table style={{marginTop:14}}>
+              <thead><tr><th>Batch</th><th>Active now</th></tr></thead>
+              <tbody>
+                {recomputeResult.map(r => (
+                  <tr key={r.batch_id}>
+                    <td>{r.label}</td>
+                    <td className={r.flagged ? "amount neg" : "amount"}>{r.active}{r.flagged ? " ⚠️ negative — check HealthLog" : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </OwnerGate>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
