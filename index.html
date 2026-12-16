@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HVC — Harembe Viewer's Corporation</title>
+<title>View Pamoja Initiative</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -222,8 +222,8 @@ async function diagnoseConnection() {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return "This device has no internet connection.";
   const probe = (url) => fetch(url, { mode: "no-cors", cache: "no-store" }).then(() => true).catch(() => false);
   if (!(await probe("https://www.gstatic.com/generate_204"))) return "This device cannot reach the internet. Check data, Wi-Fi, VPN or Private DNS.";
-  if (!(await probe(GAS_URL))) return "Your internet works, but the HVC server cannot be reached. It will keep retrying.";
-  return "Your internet works and the HVC server answers, but not with usable data. It may be busy or being updated. It will keep retrying.";
+  if (!(await probe(GAS_URL))) return "Your internet works, but the VPI server cannot be reached. It will keep retrying.";
+  return "Your internet works and the VPI server answers, but not with usable data. It may be busy or being updated. It will keep retrying.";
 }
 
 async function fetchAll(session, ownerPassword) {
@@ -240,14 +240,14 @@ function useToast() {
 }
 
 function loadSession() {
-  try { return JSON.parse(localStorage.getItem("hvc_session") || "null"); } catch (e) { return null; }
+  try { return JSON.parse(localStorage.getItem("vpi_session") || "null"); } catch (e) { return null; }
 }
 
 function App() {
   const [data, setData] = useState(null);
   const [view, setView] = useState("overview");
   const [session, setSession] = useState(loadSession);
-  const [ownerPassword, setOwnerPassword] = useState(() => sessionStorage.getItem("hvc_owner_pw") || "");
+  const [ownerPassword, setOwnerPassword] = useState(() => sessionStorage.getItem("vpi_owner_pw") || "");
   const [toast, showToast] = useToast();
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -255,7 +255,7 @@ function App() {
   const failRef = useRef(0);
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
 
-  const cacheKey = "hvc_cache_" + (session ? session.memberId : "owner");
+  const cacheKey = "vpi_cache_" + (session ? session.memberId : "owner");
 
   const isNetworkFailure = (e) => {
     // A real connectivity failure throws before any server response exists —
@@ -295,7 +295,7 @@ function App() {
           return;
         }
         // A real server-side error (not connectivity) — e.g. expired session
-        if (/log in|session/i.test(String(e.message))) { setSession(null); localStorage.removeItem("hvc_session"); }
+        if (/log in|session/i.test(String(e.message))) { setSession(null); localStorage.removeItem("vpi_session"); }
         showToast(String(e.message || e), true);
       });
   }, [session, ownerPassword, showToast, cacheKey]);
@@ -312,8 +312,8 @@ function App() {
     window.addEventListener("online", wake);
     return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", wake); window.removeEventListener("online", wake); };
   }, [refresh]);
-  useEffect(() => { sessionStorage.setItem("hvc_owner_pw", ownerPassword); }, [ownerPassword]);
-  useEffect(() => { localStorage.setItem("hvc_session", session ? JSON.stringify(session) : ""); }, [session]);
+  useEffect(() => { sessionStorage.setItem("vpi_owner_pw", ownerPassword); }, [ownerPassword]);
+  useEffect(() => { localStorage.setItem("vpi_session", session ? JSON.stringify(session) : ""); }, [session]);
 
   const isOwner = !!ownerPassword; // verified server-side on every owner action, this just tracks "entered"
 
@@ -345,13 +345,13 @@ function App() {
     }
   };
 
-  const logout = () => { setSession(null); setData(null); localStorage.removeItem("hvc_session"); };
+  const logout = () => { setSession(null); setData(null); localStorage.removeItem("vpi_session"); };
 
   if (!session) {
     return <Login onLoggedIn={(s) => { setSession(s); }} showToast={showToast} toast={toast} />;
   }
 
-  if (loading) return <div className="main"><p>Loading HVC dashboard…</p></div>;
+  if (loading) return <div className="main"><p>Loading VPI dashboard…</p></div>;
   if (!data) return <div className="main"><p>Could not reach the backend. Check GAS_URL at the top of the script.</p></div>;
 
   const me = session.memberId;
@@ -360,8 +360,6 @@ function App() {
     ["overview", "Overview"],
     ["members", "Members & Equity"],
     ["ledger", "Financial Ledger"],
-    ["batches", "Poultry Batches"],
-    ["reports", "Reports"],
     ["funds", "Funds"],
     ["withdrawals", "Withdrawals"],
     ["sharelots", "Share Lots"],
@@ -373,8 +371,8 @@ function App() {
     <div className="app-shell">
       <div className="sidebar">
         <div className="brand">
-          <div className="brand-title">HVC</div>
-          <div className="brand-sub">Harembe Viewer's Corp.</div>
+          <div className="brand-title">VPI</div>
+          <div className="brand-sub">View Pamoja Initiative</div>
         </div>
         {nav.map(([key, label]) => (
           <div key={key} className={"nav-item" + (view === key ? " active" : "")} onClick={() => setView(key)}>{label}</div>
@@ -450,8 +448,8 @@ function Login({ onLoggedIn, showToast, toast }) {
 
   return (
     <div style={{maxWidth:360,margin:"60px auto",padding:"0 20px"}}>
-      <div className="brand-title" style={{color:"var(--ink)",fontSize:28,marginBottom:4}}>HVC</div>
-      <div style={{color:"var(--text-muted)",fontSize:13,marginBottom:24}}>Harembe Viewer's Corporation — sign in</div>
+      <div className="brand-title" style={{color:"var(--ink)",fontSize:28,marginBottom:4}}>VPI</div>
+      <div style={{color:"var(--text-muted)",fontSize:13,marginBottom:24}}>View Pamoja Initiative — sign in</div>
       <div className="card">
         {step === "name" && (
           <div>
@@ -493,14 +491,12 @@ function Overview({ data }) {
     <div>
       <div className="grid">
         <div className="card"><div className="stat-label">Cash at Hand</div><div className="stat-value mono">{fmtUgx(cash.cash)}</div></div>
-        <div className="card"><div className="stat-label">Unrealized Profit</div><div className="stat-value mono" style={{color: unrealized >= 0 ? "var(--success)" : "var(--danger)"}}>{fmtUgx(unrealized)}</div></div>
         <div className="card"><div className="stat-label">Total Share Capital</div><div className="stat-value mono">{fmtUgx(totalCapital)}</div></div>
         <div className="card"><div className="stat-label">Revenue Recorded</div><div className="stat-value mono">{fmtUgx(revenue)}</div></div>
         <div className="card"><div className="stat-label">Expenditure &amp; Losses</div><div className="stat-value mono">{fmtUgx(expenditure)}</div></div>
-        <div className="card"><div className="stat-label">Active Birds</div><div className="stat-value mono">{activeBirds}</div></div>
       </div>
       <p style={{fontSize:12,color:"var(--text-muted)",margin:"-6px 0 16px"}}>
-        Cash at hand = opening balance {fmtUgx(cash.opening)} + money in {fmtUgx(cash.inflow)} − money out {fmtUgx(cash.outflow)}, from the Ledger. Unrealized profit = what the birds still alive are worth now ({fmtUgx(birdsValue)}) minus what those birds cost; it only becomes real profit when they are sold.
+        Cash at hand = opening balance {fmtUgx(cash.opening)} + money in {fmtUgx(cash.inflow)} − money out {fmtUgx(cash.outflow)}, from the Ledger.
         {!cash.openingSet && " Opening balance isn't set yet — the owner can set OpeningCashUgx in Settings."}
       </p>
       <div className="card">
@@ -1340,7 +1336,7 @@ function ShareLots({ data, isOwner, ownerPassword, doAction }) {
         <div className="card">
           <div className="section-title">Transfer Shares (Buyout)</div>
           <p style={{fontSize:12,color:"var(--text-muted)",marginTop:-6,marginBottom:14}}>
-            Per Governance Manual Section 6.8 — moves equity between members directly, without touching HVC's own treasury. Requires full Board disclosure if the buyer is a sitting officer.
+            Moves equity between members directly, without touching the group's own treasury. Requires full Board disclosure if the buyer is a sitting officer.
           </p>
           <div className="form-grid">
             <div className="field"><label>Selling member (resigning)</label>
