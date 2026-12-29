@@ -352,7 +352,13 @@ function App() {
   }
 
   if (loading) return <div className="main"><p>Loading VPI dashboard…</p></div>;
-  if (!data) return <div className="main"><p>Could not reach the backend. Check GAS_URL at the top of the script.</p></div>;
+  if (!data) return (
+    <div className="main">
+      <p>Could not load VPI data (check <code>GAS_URL</code> or your session).</p>
+      <button type="button" onClick={logout}>Sign out &amp; re-login</button>
+      <button type="button" onClick={() => location.reload()}>Reload</button>
+    </div>
+  );
 
   const me = session.memberId;
 
